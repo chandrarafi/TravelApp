@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Search,
   Ticket,
+  BarChart3,
 } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
 import { LoginScreen } from '../screens/LoginScreen';
@@ -21,6 +22,7 @@ import { BangkuListScreen } from '../screens/admin/BangkuListScreen';
 import { RuteListScreen } from '../screens/admin/RuteListScreen';
 import { RuteFormScreen } from '../screens/admin/RuteFormScreen';
 import { AdminPemesananScreen } from '../screens/admin/AdminPemesananScreen';
+import { LaporanScreen } from '../screens/admin/LaporanScreen';
 import { SearchRuteScreen } from '../screens/user/SearchRuteScreen';
 import { SelectBangkuScreen } from '../screens/user/SelectBangkuScreen';
 import { CreatePemesananScreen } from '../screens/user/CreatePemesananScreen';
@@ -41,6 +43,7 @@ export type RootStackParamList = {
   RuteList: undefined;
   RuteForm: { rute?: Rute } | undefined;
   AdminPemesanan: undefined;
+  Laporan: undefined;
   SearchRute: undefined;
   SelectBangku: { rute: Rute };
   CreatePemesanan: { rute: Rute; bangku: Bangku; tanggal: string };
@@ -93,6 +96,16 @@ const AdminTabs = () => (
         tabBarLabel: 'Pesanan',
         tabBarIcon: ({ color, size }) => (
           <ClipboardList size={size} color={color} />
+        ),
+      }}
+    />
+    <Tab.Screen
+      name="LaporanTab"
+      component={LaporanScreen}
+      options={{
+        tabBarLabel: 'Laporan',
+        tabBarIcon: ({ color, size }) => (
+          <BarChart3 size={size} color={color} />
         ),
       }}
     />

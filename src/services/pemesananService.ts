@@ -1,7 +1,8 @@
 import api from './api';
-import { API_ENDPOINTS } from '../constants/api';
+import { API_BASE_URL, API_ENDPOINTS } from '../constants/api';
 import { Pemesanan, PemesananFormData, BangkuTersedia, Tiket } from '../types/pemesanan';
 import { Rute } from '../types/master';
+import { LaporanPemesanan, LaporanBulanan, LaporanPerRute } from '../types/laporan';
 
 // Public
 export const publicService = {
@@ -61,6 +62,10 @@ export const pemesananService = {
     const response = await api.get(`${API_ENDPOINTS.PEMESANAN}/${id}/tiket`);
     return response.data.data;
   },
+
+  getTiketPdfUrl(id: number): string {
+    return `${API_BASE_URL}${API_ENDPOINTS.PEMESANAN}/${id}/tiket-pdf`;
+  },
 };
 
 // Admin Pemesanan
@@ -83,5 +88,42 @@ export const adminPemesananService = {
 
   async complete(id: number): Promise<void> {
     await api.post(`${API_ENDPOINTS.ADMIN_PEMESANAN}/${id}/complete`);
+  },
+};
+
+
+// Laporan Service (Admin)
+export const laporanService = {
+  async getPemesanan(params?: {
+    tanggal_awal?: string;
+    tanggal_akhir?: string;
+    bulan?: number;
+    tahun?: number;
+    status?: string;
+  }): Promise<LaporanPemesanan> {
+    const searchParams = new URLSearchParams();
+    if (params?.tanggal_awal) searchParams.append('tanggal_awal', params.tanggal_awal);
+    if (params?.tanggal_akhir) searchParams.append('tanggal_akhir', params.tanggal_akhir);
+    if (params?.bulan) searchParams.append('bulan', params.bulan.toString());
+    if (params?.tahun) searchParams.append('tahun', params.tahun.toString());
+    if (params?.status) searchParams.append('status', params.status);
+    const response = await api.get(`${API_ENDPOINTS.LAPORAN_PEMESANAN}?${searchParams}`);
+    return response.data.data;
+  },
+
+  async getBulanan(tahun: number): Promise<LaporanBulanan> {
+    const response = await api.get(`${API_ENDPOINTS.LAPORAN_BULANAN}?tahun=${tahun}`);
+    return response.data.data;
+  },
+
+  async getPerRute(params?: {
+    tanggal_awal?: string;
+    tanggal_akhir?: string;
+  }): Promise<LaporanPerRute[]> {
+    const searchParams = new URLSearchParams();
+    if (params?.tanggal_awal) searchParams.append('tanggal_awal', params.tanggal_awal);
+    if (params?.tanggal_akhir) searchParams.append('tanggal_akhir', params.tanggal_akhir);
+    const response = await api.get(`${API_ENDPOINTS.LAPORAN_PER_RUTE}?${searchParams}`);
+    return response.data.data;
   },
 };

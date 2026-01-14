@@ -14,4 +14,8 @@ export const API_ENDPOINTS = {
   // Pemesanan
   PEMESANAN: '/pemesanan',
   ADMIN_PEMESANAN: '/admin/pemesanan',
+  // Laporan
+  LAPORAN_PEMESANAN: '/laporan/pemesanan',
+  LAPORAN_BULANAN: '/laporan/pemesanan-bulanan',
+  LAPORAN_PER_RUTE: '/laporan/per-rute',
 };

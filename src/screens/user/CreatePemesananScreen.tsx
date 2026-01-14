@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,17 +16,23 @@ import {
   Calendar,
   Armchair,
   CreditCard,
+  User,
+  Users,
 } from 'lucide-react-native';
 import { Colors } from '../../constants/colors';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
 import { pemesananService } from '../../services/pemesananService';
 import { RootStackParamList } from '../../navigation/AppNavigator';
+import { useAuth } from '../../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreatePemesanan'>;
 
 export const CreatePemesananScreen = ({ navigation, route }: Props) => {
   const { rute, bangku, tanggal } = route.params;
+  const { user } = useAuth();
+
+  const [pesanUntukOrangLain, setPesanUntukOrangLain] = useState(false);
   const [namaPenumpang, setNamaPenumpang] = useState('');
   const [noHp, setNoHp] = useState('');
   const [isDP, setIsDP] = useState(false);
@@ -36,6 +42,17 @@ export const CreatePemesananScreen = ({ navigation, route }: Props) => {
 
   const harga = parseInt(rute.harga, 10);
   const minDp = Math.ceil(harga * 0.3);
+
+  // Set data user jika pesan untuk diri sendiri
+  useEffect(() => {
+    if (!pesanUntukOrangLain && user) {
+      setNamaPenumpang(user.name || '');
+      setNoHp(user.phone || '');
+    } else {
+      setNamaPenumpang('');
+      setNoHp('');
+    }
+  }, [pesanUntukOrangLain, user]);
 
   const formatPrice = (price: number) => {
     return 'Rp ' + price.toLocaleString('id-ID');
@@ -139,15 +156,68 @@ export const CreatePemesananScreen = ({ navigation, route }: Props) => {
           </View>
         </View>
 
-        {/* Form */}
+        {/* Pesan Untuk */}
+        <View style={styles.formCard}>
+          <Text style={styles.formTitle}>Pesan Untuk</Text>
+          <View style={styles.optionContainer}>
+            <TouchableOpacity
+              style={[
+                styles.optionBtn,
+                !pesanUntukOrangLain && styles.optionBtnActive,
+              ]}
+              onPress={() => setPesanUntukOrangLain(false)}
+            >
+              <User
+                size={20}
+                color={!pesanUntukOrangLain ? Colors.white : Colors.primary}
+              />
+              <Text
+                style={[
+                  styles.optionText,
+                  !pesanUntukOrangLain && styles.optionTextActive,
+                ]}
+              >
+                Diri Sendiri
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.optionBtn,
+                pesanUntukOrangLain && styles.optionBtnActive,
+              ]}
+              onPress={() => setPesanUntukOrangLain(true)}
+            >
+              <Users
+                size={20}
+                color={pesanUntukOrangLain ? Colors.white : Colors.primary}
+              />
+              <Text
+                style={[
+                  styles.optionText,
+                  pesanUntukOrangLain && styles.optionTextActive,
+                ]}
+              >
+                Orang Lain
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Form Data Penumpang */}
         <View style={styles.formCard}>
           <Text style={styles.formTitle}>Data Penumpang</Text>
+          {!pesanUntukOrangLain && (
+            <View style={styles.infoBox}>
+              <Text style={styles.infoText}>Data diambil dari akun Anda</Text>
+            </View>
+          )}
           <Input
             label="Nama Penumpang"
             placeholder="Masukkan nama lengkap"
             value={namaPenumpang}
             onChangeText={setNamaPenumpang}
             error={errors.namaPenumpang}
+            editable={pesanUntukOrangLain}
           />
           <Input
             label="Nomor HP"
@@ -156,6 +226,7 @@ export const CreatePemesananScreen = ({ navigation, route }: Props) => {
             onChangeText={setNoHp}
             keyboardType="phone-pad"
             error={errors.noHp}
+            editable={pesanUntukOrangLain}
           />
 
           <View style={styles.paymentSection}>
@@ -258,6 +329,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: 16,
     padding: 16,
+    marginBottom: 16,
   },
   formTitle: {
     fontSize: 16,
@@ -265,6 +337,29 @@ const styles = StyleSheet.create({
     color: Colors.primaryDark,
     marginBottom: 16,
   },
+  optionContainer: { flexDirection: 'row', gap: 12, marginBottom: 8 },
+  optionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: Colors.primary,
+    backgroundColor: Colors.white,
+  },
+  optionBtnActive: { backgroundColor: Colors.primary },
+  optionText: { fontSize: 14, fontWeight: '600', color: Colors.primary },
+  optionTextActive: { color: Colors.white },
+  infoBox: {
+    backgroundColor: Colors.secondary + '15',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 16,
+  },
+  infoText: { fontSize: 13, color: Colors.secondary, textAlign: 'center' },
   paymentSection: { marginTop: 8 },
   paymentHeader: {
     flexDirection: 'row',
